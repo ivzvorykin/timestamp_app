@@ -9,12 +9,18 @@ import java.time.LocalDateTime;
 
 
 @Service
-public class TimestampService {
-    private static final Logger log = LoggerFactory.getLogger(TimestampService.class);
+public class TimestampGenerateService {
+    private static final Logger log = LoggerFactory.getLogger(TimestampGenerateService.class);
+    private final TimestampQueue queue;
+
+    public TimestampGenerateService(TimestampQueue queue) {
+        this.queue = queue;
+    }
 
     @Scheduled(fixedRate = 1000)
     public void generateTimestamp() {
         LocalDateTime now = LocalDateTime.now();
-        log.info("Entered timestamp: {}", now);
+        queue.put(now);
+        log.debug("Generated timestamp: {}", now);
     }
 }

@@ -9,13 +9,13 @@ import java.util.concurrent.LinkedBlockingQueue;
 
 @Slf4j
 @Component
-public class TimestampQueue {
+public final class TimestampQueue {
     private final BlockingQueue<LocalDateTime> queue = new LinkedBlockingQueue<>(15000);
 
     public void put(LocalDateTime timestamp) {
         boolean isOffered = queue.offer(timestamp);
         if (!isOffered) {
-            log.info("Queue is full. Dropping value: {}", timestamp);
+            log.warn("Queue is full. Dropping value: {}", timestamp);
         }
     }
 

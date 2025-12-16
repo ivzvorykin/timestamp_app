@@ -1,9 +1,9 @@
 package example.org.entity;
 
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
 
 import java.time.LocalDateTime;
 
@@ -19,6 +19,7 @@ public class TimestampEntity {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    @Builder
     public TimestampEntity(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
