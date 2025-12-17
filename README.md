@@ -12,5 +12,5 @@
 - Mockito
 
 ## Конфигурация
-application.properties - основная
-applicatuion-test.properties - тестовая (выключен шедулер, БД - H2)
+- application.properties - основная
+- applicatuion-test.properties - тестовая (выключен шедулер, БД - H2)
