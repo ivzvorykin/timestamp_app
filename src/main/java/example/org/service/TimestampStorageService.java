@@ -4,19 +4,16 @@ import example.org.entity.TimestampEntity;
 import example.org.repository.TimestampRepository;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
+@Slf4j
 @Service
 public class TimestampStorageService {
     private Thread storageThread;
-
-    private static final Logger log =
-            LoggerFactory.getLogger(TimestampStorageService.class);
 
     private final TimestampQueue queue;
     private final TimestampRepository repository;
@@ -43,6 +40,11 @@ public class TimestampStorageService {
         storageThread.interrupt();
     }
 
+    // method for tests
+    public void store() throws InterruptedException {
+        storeNextTimestamp();
+    }
+
     private void run() {
         while (!Thread.currentThread().isInterrupted()) {
             try {
@@ -58,8 +60,7 @@ public class TimestampStorageService {
         LocalDateTime timestamp = queue.take();
 
         if (!availabilityService.isWritable()) {
-            queue.put(timestamp);
-            Thread.sleep(100);
+            putIntoQueueAndPause(timestamp);
             return;
         }
 
@@ -68,8 +69,7 @@ public class TimestampStorageService {
             availabilityService.markAsSuccess();
         } catch (DataAccessException e) {
             availabilityService.markAsFail();
-            queue.put(timestamp);
-            Thread.sleep(100);
+            putIntoQueueAndPause(timestamp);
         }
     }
 
@@ -79,5 +79,10 @@ public class TimestampStorageService {
                 .build();
         repository.save(entity);
         log.info("Saved timestamp: {}", timestamp);
+    }
+
+    private void putIntoQueueAndPause(LocalDateTime timestamp) throws InterruptedException {
+        queue.put(timestamp);
+        Thread.sleep(100);
     }
 }
